@@ -1,0 +1,40 @@
+#!/bin/bash
+#
+# pre-push hook: github.com へのpushをブロック
+# 
+# 概要:
+#   - github.com (SSH/HTTPS両方) へのpushを防止
+#   - 社内GHE (github.xxx.com, ghe.xxx 形式) は許可
+#
+# 設置場所: ~/.config/git/hooks/pre-push
+#
+
+remote="$1"
+url="$2"
+
+# github.com へのpushをブロック
+# ただし github.xxx.com や ghe.xxx 形式は除外（社内GHE用）
+if echo "$url" | grep -qE '(github\.com[:/])' && ! echo "$url" | grep -qE '(github\..+\.(com|co\.jp|jp|net|org)|ghe\.)'; then
+    echo ""
+    echo "=============================================="
+    echo "🚫 エラー: github.com へのpushはブロックされています"
+    echo "=============================================="
+    echo ""
+    echo "リモート名: $remote"
+    echo "リモートURL: $url"
+    echo ""
+    echo "💡 対処方法:"
+    echo "   1. リモートURLが正しいか確認してください:"
+    echo "      git remote -v"
+    echo ""
+    echo "   2. 社内GHEにpushする場合はURLを変更してください:"
+    echo "      git remote set-url origin <GHE_URL>"
+    echo ""
+    echo "   3. 一時的にブロックを解除する場合 (非推奨):"
+    echo "      git push --no-verify"
+    echo ""
+    echo "=============================================="
+    exit 1
+fi
+
+exit 0
